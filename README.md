@@ -47,6 +47,32 @@ project-root/
 
 ## Быстрый старт (Windows/Linux/macOS)
 
+### Запуск всего проекта одной командой (Docker Compose)
+
+В корне проекта выполните:
+
+```bash
+docker compose up --build
+```
+
+После старта будут доступны:
+
+- `http://localhost:5173/` — frontend
+- `http://localhost:5173/admin` — админка
+- `http://localhost:5001/health` — backend healthcheck
+
+Остановка:
+
+```bash
+docker compose down
+```
+
+Остановка с удалением тома базы:
+
+```bash
+docker compose down -v
+```
+
 ### 1) PostgreSQL
 
 Нужна база `ai_dating` (можно создать вручную в pgAdmin / psql).

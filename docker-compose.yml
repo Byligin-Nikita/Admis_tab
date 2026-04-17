@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: admis_tab_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ai_dating
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_dating"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: admis_tab_backend
+    restart: unless-stopped
+    environment:
+      PORT: 5001
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/ai_dating?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5001:5001"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: admis_tab_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE: http://localhost:5001
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
